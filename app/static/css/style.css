@@ -33,3 +33,13 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:.55rem;b
 .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem}
 .stat{font-size:2rem;font-weight:800}.pagination{display:flex;gap:.8rem;align-items:center;margin-top:1.2rem}
 .errors{background:#fef3f2;color:var(--danger);border-radius:10px;padding:.8rem 1rem}
+
+/* Syntax highlighting token colours (dark code blocks, works offline) */
+.highlight .k,.highlight .kn,.highlight .kd,.highlight .ow{color:#c4b5fd;font-weight:650}
+.highlight .s,.highlight .s1,.highlight .s2,.highlight .sb{color:#86efac}
+.highlight .c,.highlight .c1,.highlight .cm{color:#94a3b8;font-style:italic}
+.highlight .nf,.highlight .nc{color:#93c5fd}
+.highlight .mi,.highlight .mf,.highlight .m{color:#fca5a5}
+.highlight .o,.highlight .p{color:#e5e7eb}
+.highlight .nb{color:#fcd34d}
+.highlight .nt{color:#f9a8d4}.highlight .na{color:#93c5fd}

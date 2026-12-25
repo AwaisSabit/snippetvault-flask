@@ -17,6 +17,7 @@
       <a href="{{ url_for('collections.list_collections') }}">Collections</a>
       <a href="{{ url_for('account.favourites') }}">Favourites</a>
       <a href="{{ url_for('account.stats') }}">Stats</a>
+      <a href="{{ url_for('account.import_json') }}">Import</a>
       <a class="button small" href="{{ url_for('snippets.create_snippet') }}">New snippet</a>
       <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

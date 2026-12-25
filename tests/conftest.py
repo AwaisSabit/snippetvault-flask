@@ -34,7 +34,7 @@ def make_snippet(owner, title="Hello world", code="print('hello')",
                  language="python", is_public=True, tags=None, description="A greeting"):
     snippet = Snippet(
         title=title, code=code, language=language, is_public=is_public,
-        description=description, owner_id=owner.id,
+        description=description, owner_id=db.session.merge(owner).id,
     )
     if tags:
         snippet.tags = get_or_create_tags(tags)

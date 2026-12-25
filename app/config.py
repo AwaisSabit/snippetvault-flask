@@ -19,3 +19,4 @@ class TestingConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
     SECRET_KEY = "testing-secret"
+    SQLALCHEMY_SESSION_OPTIONS = {"expire_on_commit": False}

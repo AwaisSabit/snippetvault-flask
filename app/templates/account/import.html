@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Import snippets · SnippetVault{% endblock %}
+{% block content %}
+<section class="card" style="max-width:720px;margin:auto">
+<h1>Import snippets</h1>
+<p class="muted">Upload a SnippetVault JSON export, or paste JSON below. Each item needs a title and code; language, description, tags and is_public are optional.</p>
+{% if errors %}<div class="errors"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" enctype="multipart/form-data">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="file">JSON file</label>
+  <input id="file" name="file" type="file" accept=".json,application/json">
+  <label for="json_text">Or paste JSON</label>
+  <textarea id="json_text" name="json_text" rows="10" placeholder='[{"title": "Hello", "code": "print(1)", "language": "python"}]'></textarea>
+  <p><button class="button" type="submit">Import</button>
+  <a class="button secondary" href="{{ url_for('account.export_json') }}">Export my snippets</a></p>
+</form>
+</section>
+{% endblock %}

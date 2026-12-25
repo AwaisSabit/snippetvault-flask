@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{{ snippet.title }} · SnippetVault{% endblock %}
+{% block content %}
+<article class="card">
+  <span class="badge">{{ snippet.language }}</span>
+  <span class="badge {{ 'public' if snippet.is_public else 'private' }}">{{ 'Public' if snippet.is_public else 'Private' }}</span>
+  {% if shared %}<span class="badge">Shared link</span>{% endif %}
+  <h1>{{ snippet.title }}</h1>
+  <p class="muted">by {{ snippet.owner.username }} · {{ snippet.view_count }} views · {{ snippet.favourite_count }} favourites</p>
+  {% if snippet.description %}<p>{{ snippet.description }}</p>{% endif %}
+  <p>{% for tag in snippet.tags %}<a class="tag" href="{{ url_for('snippets.list_snippets', tag=tag.name) }}">#{{ tag.name }}</a>{% endfor %}</p>
+  <div class="toolbar">
+    <button class="button secondary" type="button" data-copy-target="snippet-code">Copy code</button>
+    {% if current_user and current_user.id == snippet.owner_id %}
+      <a class="button secondary" href="{{ url_for('snippets.edit_snippet', snippet_id=snippet.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('snippets.delete_snippet', snippet_id=snippet.id) }}" data-confirm="Delete this snippet for good?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button danger" type="submit">Delete</button>
+      </form>
+    {% endif %}
+    {% if current_user %}
+      <form method="post" action="{{ url_for('account.toggle_favourite', snippet_id=snippet.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button secondary" type="submit">{{ 'Remove favourite' if is_favourite else 'Favourite' }}</button>
+      </form>
+    {% endif %}
+  </div>
+  <div id="snippet-code">{{ highlighted }}</div>
+  <details><summary>Raw code</summary><pre>{{ snippet.code }}</pre></details>
+</article>
+
+{% if current_user and current_user.id == snippet.owner_id %}
+<section class="card">
+  <h2>Share link</h2>
+  {% if snippet.share_token %}
+    <p>Anyone with this link can view this snippet, even if it is private:</p>
+    <p><code>{{ url_for('account.shared_snippet', token=snippet.share_token, _external=True) }}</code></p>
+    <form method="post" action="{{ url_for('account.revoke_share', snippet_id=snippet.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button danger" type="submit">Revoke share link</button>
+    </form>
+  {% else %}
+    <p class="muted">No share link yet. Create one to let anyone view this snippet without an account.</p>
+    <form method="post" action="{{ url_for('account.create_share', snippet_id=snippet.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="button" type="submit">Create share link</button>
+    </form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Add to a collection</h2>
+  {% if current_user.collections %}
+  <form method="post" action="{{ url_for('collections.add_snippet', snippet_id=snippet.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="collection_id">Collection</label>
+    <select id="collection_id" name="collection_id">
+      {% for c in current_user.collections %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+    </select>
+    <p><button class="button" type="submit">Add to collection</button></p>
+  </form>
+  {% else %}
+  <p class="muted">No collections yet. <a href="{{ url_for('collections.create_collection') }}">Create one first.</a></p>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

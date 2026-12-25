@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ collection.name }} · SnippetVault{% endblock %}
+{% block content %}
+<h1>{{ collection.name }}</h1>
+<p class="muted">{{ collection.description or 'No description.' }}</p>
+<div class="toolbar">
+  <a class="button secondary" href="{{ url_for('collections.edit_collection', collection_id=collection.id) }}">Edit</a>
+  <form method="post" action="{{ url_for('collections.delete_collection', collection_id=collection.id) }}" data-confirm="Delete this collection? Snippets stay.">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="button danger" type="submit">Delete collection</button>
+  </form>
+</div>
+{% if snippets %}
+<div class="grid">
+{% for snippet in snippets %}
+<div>
+{% include "_snippet_card.html" %}
+<form method="post" action="{{ url_for('collections.remove_snippet', collection_id=collection.id, snippet_id=snippet.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button class="button secondary" type="submit">Remove from collection</button>
+</form>
+</div>
+{% endfor %}
+</div>
+{% else %}<section class="card"><p>This collection is empty. Open a snippet and add it here.</p></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }} · SnippetVault{% endblock %}
+{% block content %}
+<section class="card" style="max-width:640px;margin:auto">
+<h1>{{ heading }}</h1>
+{% if errors %}<div class="errors"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="name">Name</label>
+  <input id="name" name="name" value="{{ form.name }}" required maxlength="100">
+  <label for="description">Description</label>
+  <textarea id="description" name="description" rows="3">{{ form.description }}</textarea>
+  <p><button class="button" type="submit">Save collection</button></p>
+</form>
+</section>
+{% endblock %}

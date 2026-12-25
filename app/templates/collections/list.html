@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Collections · SnippetVault{% endblock %}
+{% block content %}
+<h1>My collections</h1>
+<p><a class="button" href="{{ url_for('collections.create_collection') }}">New collection</a></p>
+{% if collections %}
+<div class="grid">
+{% for c in collections %}
+<article class="card">
+  <h3><a href="{{ url_for('collections.detail', collection_id=c.id) }}">{{ c.name }}</a></h3>
+  <p class="muted">{{ c.description or 'No description.' }}</p>
+  <p class="small muted">{{ c.snippets|length }} snippets</p>
+</article>
+{% endfor %}
+</div>
+{% else %}<section class="card"><p>No collections yet.</p></section>{% endif %}
+{% endblock %}

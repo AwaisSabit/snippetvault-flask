@@ -88,7 +88,6 @@ def shared_snippet(token):
 
 
 # --- JSON import / export -------------------------------------------------
-import io
 import json
 
 from flask import Response, request

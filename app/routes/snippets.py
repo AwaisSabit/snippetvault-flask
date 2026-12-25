@@ -176,14 +176,14 @@ def delete_snippet(snippet_id):
 def tags_index():
     tags = Tag.query.order_by(Tag.name).all()
     # Only count snippets the visitor is allowed to see.
-    visible_ids = {s.id for s in visible_query_ids(g.user)}
+    visible_ids = {row.id for row in _visible_snippet_ids(g.user)}
     counts = {}
     for tag in tags:
         counts[tag.name] = sum(1 for s in tag.snippets if s.id in visible_ids)
     return render_template("snippets/tags.html", tags=tags, counts=counts)
 
 
-def visible_query_ids(user):
+def _visible_snippet_ids(user):
     from ..services import visible_snippets_query
 
     return visible_snippets_query(user).with_entities(Snippet.id).all()

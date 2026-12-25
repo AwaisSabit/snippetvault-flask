@@ -176,3 +176,11 @@ def import_json():
         if not errors:
             errors.append("No snippets were found to import.")
     return render_template("account/import.html", errors=errors)
+
+
+@account_bp.route("/stats")
+@login_required
+def stats():
+    from ..services import user_stats
+
+    return render_template("account/stats.html", stats=user_stats(g.user))

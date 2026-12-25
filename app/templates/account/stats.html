@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My stats · SnippetVault{% endblock %}
+{% block content %}
+<h1>My stats</h1>
+<div class="stats-grid">
+  <section class="card"><div class="stat">{{ stats.total }}</div><p class="muted">Snippets</p></section>
+  <section class="card"><div class="stat">{{ stats.public }}</div><p class="muted">Public</p></section>
+  <section class="card"><div class="stat">{{ stats.private }}</div><p class="muted">Private</p></section>
+  <section class="card"><div class="stat">{{ stats.collections }}</div><p class="muted">Collections</p></section>
+  <section class="card"><div class="stat">{{ stats.total_views }}</div><p class="muted">Total views</p></section>
+  <section class="card"><div class="stat">{{ stats.favourites_given }}</div><p class="muted">Favourites given</p></section>
+</div>
+
+<section class="card"><h2>By language</h2>
+{% if stats.by_language %}<table><tr><th>Language</th><th>Snippets</th></tr>
+{% for language, count in stats.by_language %}<tr><td>{{ language }}</td><td>{{ count }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No snippets yet.</p>{% endif %}</section>
+
+<section class="card"><h2>By tag</h2>
+{% if stats.by_tag %}<table><tr><th>Tag</th><th>Snippets</th></tr>
+{% for tag, count in stats.by_tag %}<tr><td>#{{ tag }}</td><td>{{ count }}</td></tr>{% endfor %}</table>
+{% else %}<p class="muted">No tags yet.</p>{% endif %}</section>
+
+<section class="card"><h2>Most viewed</h2>
+{% if stats.most_viewed %}<ol>{% for s in stats.most_viewed %}<li><a href="{{ url_for('snippets.detail', snippet_id=s.id) }}">{{ s.title }}</a> <span class="muted">({{ s.view_count }} views)</span></li>{% endfor %}</ol>
+{% else %}<p class="muted">No snippets yet.</p>{% endif %}</section>
+
+<section class="card"><h2>Most favourited</h2>
+{% if stats.most_favourited %}<ol>{% for s, count in stats.most_favourited %}<li><a href="{{ url_for('snippets.detail', snippet_id=s.id) }}">{{ s.title }}</a> <span class="muted">({{ count }} favourites)</span></li>{% endfor %}</ol>
+{% else %}<p class="muted">No snippets yet.</p>{% endif %}</section>
+
+<p><a class="button secondary" href="{{ url_for('account.export_json') }}">Export JSON</a>
+<a class="button secondary" href="{{ url_for('account.import_json') }}">Import JSON</a></p>
+{% endblock %}

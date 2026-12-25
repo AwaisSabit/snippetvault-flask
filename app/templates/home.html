@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}SnippetVault — your code, organised{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Save the code you keep rewriting.</h1>
+  <p>SnippetVault keeps your useful code in one searchable vault: private by default, public when you choose, organised with tags and collections, and shareable with a revocable link.</p>
+  <p>
+    <a class="button" href="{{ url_for('snippets.list_snippets') }}">Browse snippets</a>
+    {% if not current_user %}<a class="button secondary" href="{{ url_for('auth.register') }}">Create a free account</a>{% endif %}
+  </p>
+  <p class="small">{{ public_count }} public snippets and counting.</p>
+</section>
+
+<h2>Recent snippets</h2>
+{% if recent %}
+<div class="grid">{% for snippet in recent %}{% include "_snippet_card.html" %}{% endfor %}</div>
+{% else %}
+<section class="card"><p>No snippets yet. {% if current_user %}<a href="{{ url_for('snippets.create_snippet') }}">Add the first one.</a>{% endif %}</p></section>
+{% endif %}
+
+<h2>Most viewed public snippets</h2>
+<section class="card">
+  {% if popular %}<ol>{% for s in popular %}<li><a href="{{ url_for('snippets.detail', snippet_id=s.id) }}">{{ s.title }}</a> <span class="muted">({{ s.view_count }} views)</span></li>{% endfor %}</ol>
+  {% else %}<p class="muted">Nothing public yet.</p>{% endif %}
+</section>
+
+{% if tags %}
+<h2>Browse by tag</h2>
+<p>{% for tag in tags %}<a class="tag" href="{{ url_for('snippets.list_snippets', tag=tag.name) }}">#{{ tag.name }}</a>{% endfor %}</p>
+{% endif %}
+{% endblock %}

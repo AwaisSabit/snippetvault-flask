@@ -1,0 +1,8 @@
+<article class="card">
+  <span class="badge">{{ snippet.language }}</span>
+  <span class="badge {{ 'public' if snippet.is_public else 'private' }}">{{ 'Public' if snippet.is_public else 'Private' }}</span>
+  <h3><a href="{{ url_for('snippets.detail', snippet_id=snippet.id) }}">{{ snippet.title }}</a></h3>
+  <p class="muted">{{ (snippet.description or 'No description.')[:160] }}</p>
+  <p class="small muted">by {{ snippet.owner.username }} · {{ snippet.view_count }} views · {{ snippet.favourite_count }} favourites</p>
+  <p>{% for tag in snippet.tags %}<a class="tag" href="{{ url_for('snippets.list_snippets', tag=tag.name) }}">#{{ tag.name }}</a>{% endfor %}</p>
+</article>

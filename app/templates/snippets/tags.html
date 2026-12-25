@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Tags · SnippetVault{% endblock %}
+{% block content %}
+<h1>Tags</h1>
+<section class="card">
+{% if tags %}
+<p>{% for tag in tags %}<a class="tag" href="{{ url_for('snippets.list_snippets', tag=tag.name) }}">#{{ tag.name }} ({{ counts[tag.name] }})</a>{% endfor %}</p>
+{% else %}<p class="muted">No tags yet.</p>{% endif %}
+</section>
+{% endblock %}

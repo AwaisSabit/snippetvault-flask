@@ -116,3 +116,74 @@ def create_snippet():
         "snippets/form.html", errors=errors, form=form,
         languages=LANGUAGES, heading="New snippet",
     )
+
+
+def _owned_snippet_or_404(snippet_id):
+    snippet = db.session.get(Snippet, snippet_id)
+    if snippet is None or snippet.owner_id != g.user.id:
+        abort(404)
+    return snippet
+
+
+@snippets_bp.route("/snippets/<int:snippet_id>/edit", methods=["GET", "POST"])
+@login_required
+def edit_snippet(snippet_id):
+    snippet = _owned_snippet_or_404(snippet_id)
+    errors = []
+    form = {
+        "title": snippet.title, "description": snippet.description or "",
+        "code": snippet.code, "language": snippet.language,
+        "tags": ", ".join(sorted(t.name for t in snippet.tags)),
+        "is_public": snippet.is_public,
+    }
+    if request.method == "POST":
+        form.update({
+            "title": request.form.get("title", "").strip(),
+            "description": request.form.get("description", "").strip(),
+            "code": request.form.get("code", ""),
+            "language": request.form.get("language", "python").lower(),
+            "tags": request.form.get("tags", ""),
+            "is_public": request.form.get("is_public") == "on",
+        })
+        errors = validate_snippet(form["title"], form["language"], form["code"], form["description"])
+        if not errors:
+            snippet.title = form["title"]
+            snippet.description = form["description"]
+            snippet.code = form["code"]
+            snippet.language = form["language"]
+            snippet.is_public = form["is_public"]
+            snippet.tags = get_or_create_tags(parse_tags(form["tags"]))
+            db.session.commit()
+            flash("Snippet updated.", "success")
+            return redirect(url_for("snippets.detail", snippet_id=snippet.id))
+    return render_template(
+        "snippets/form.html", errors=errors, form=form,
+        languages=LANGUAGES, heading="Edit snippet",
+    )
+
+
+@snippets_bp.route("/snippets/<int:snippet_id>/delete", methods=["POST"])
+@login_required
+def delete_snippet(snippet_id):
+    snippet = _owned_snippet_or_404(snippet_id)
+    db.session.delete(snippet)
+    db.session.commit()
+    flash("Snippet deleted.", "success")
+    return redirect(url_for("snippets.my_snippets"))
+
+
+@snippets_bp.route("/tags")
+def tags_index():
+    tags = Tag.query.order_by(Tag.name).all()
+    # Only count snippets the visitor is allowed to see.
+    visible_ids = {s.id for s in visible_query_ids(g.user)}
+    counts = {}
+    for tag in tags:
+        counts[tag.name] = sum(1 for s in tag.snippets if s.id in visible_ids)
+    return render_template("snippets/tags.html", tags=tags, counts=counts)
+
+
+def visible_query_ids(user):
+    from ..services import visible_snippets_query
+
+    return visible_snippets_query(user).with_entities(Snippet.id).all()
